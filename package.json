@@ -26,6 +26,7 @@
   "exports": {
     ".": "./settings.js",
     "./persona": "./persona.js",
+    "./bundled-skill": "./bundled-skill.js",
     "./settings": "./settings.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
@@ -47,7 +48,9 @@
     "icon.svg",
     "version.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "vendor",
+    "bundled-skill.js"
   ],
   "dsh": {
     "bundle": {

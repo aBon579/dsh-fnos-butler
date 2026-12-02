@@ -12,6 +12,12 @@
     - id: fnos-butler-persona-settings
       name: '@abon579/dsh-fnos-butler'
 
+    # 常驻行：把随包的 fnos-cli 技能注册进技能目录（vendor/fnos-cli，上游 MIT）。
+    # 与预设分开注册，这样不用等会话建好技能就在。子路径行名不会触发浏览器端发现，
+    # 所以这里写成子路径是安全的（真正给浏览器用的只有上面那行的裸包名）。
+    - id: fnos-butler-bundled-skill
+      name: '@abon579/dsh-fnos-butler/bundled-skill'
+
     - id: preset-fnos-butler
       name: '@deepseek-ai/dsh-agent-preset'
       config:
@@ -70,6 +76,7 @@
           - id: skill-filesystem
             name: '@deepseek-ai/dsh-skill-filesystem'
             config:
+              # 默认根（~/.agents/skills 等）+ 下面 vendor 一行的常驻插件注册的随包技能。
               includeDefaultRoots: true
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
