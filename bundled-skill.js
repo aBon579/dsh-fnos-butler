@@ -118,6 +118,9 @@ export function apply(ctx) {
           path: skill.path,
           source: 'bundled',
           provider: 'fnos-butler',
+          // 上游正文全是相对链接（entries/xxx.md、reference/xxx.md），
+          // 不给 resourceBase 的话模型不知道去哪里找这些文件。
+          resourceBase: { kind: 'directory', path: SKILL_DIR },
         })
       })
 
