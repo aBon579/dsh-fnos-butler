@@ -1,0 +1,62 @@
+{
+  "name": "@abon579/dsh-fnos-butler",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "飞牛管家：通过 fnos-cli 管理飞牛 fnOS 设备的 Agent 预设，附可编辑人格设定。",
+  "keywords": [
+    "dsh",
+    "dsh-bundle",
+    "dsh-agent-preset",
+    "fnos",
+    "feiniu",
+    "nas"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abon579/dsh-fnos-butler.git"
+  },
+  "homepage": "https://github.com/abon579/dsh-fnos-butler#readme",
+  "bugs": {
+    "url": "https://github.com/abon579/dsh-fnos-butler/issues"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
+  },
+  "exports": {
+    ".": "./settings.js",
+    "./persona": "./persona.js",
+    "./settings": "./settings.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "persona.js",
+    "persona-render.js",
+    "persona.example.json",
+    "settings.js",
+    "settings-store.js",
+    "protocol.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}

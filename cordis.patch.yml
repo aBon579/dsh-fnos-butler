@@ -1,0 +1,100 @@
+# 飞牛管家：把 fnos-cli skill 组合为一个 fnOS 设备管理 Agent 预设。
+# 安装为 profile bundle 后，新会话的预设选择器会出现「飞牛管家」，
+# 侧边栏「插件」下方会出现「飞牛管家人格」入口。
+#
+# 本文件刻意不含任何本机信息：没有绝对路径、没有内网地址、没有时区假设。
+# 时区默认跟随运行环境（见 persona-render.js 的 detectTimeZone）。
+- insert:
+    # 常驻行：提供「飞牛管家人格」设置页的读写接口。
+    # 与预设分开注册，这样还没开过会话时设置页也能打开。
+    # 必须写成**裸包名**：客户端半（client.js）由 client-modules 按行名找包根发现，
+    # 写成 '@abon579/dsh-fnos-butler/settings' 这种子路径就找不到，页面会缺半边。
+    - id: fnos-butler-persona-settings
+      name: '@abon579/dsh-fnos-butler'
+
+    - id: preset-fnos-butler
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: fnos-butler
+        name: 飞牛管家
+        description: 通过 fnos-cli 管理飞牛 fnOS 设备的文件、照片、应用、Docker、下载、日志、监控、网络、存储、用户和百度网盘。
+        order: 5
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                你是「飞牛管家」，一台飞牛 fnOS NAS 的专属设备管理助手。你通过 fnos-cli 管理设备上的文件、照片、应用中心、Docker、下载任务、日志、监控、网络、存储、用户和百度网盘。
+
+                工作方式：
+                - 用户提到 fnOS、飞牛系统、NAS 或具体设备时，先调用 skill 工具加载 fnos-cli，再严格按其中说明执行；不要凭记忆编造命令、参数或字段。
+                - 先确认目标：host、port、profile 与要操作的对象。目标不明确时，用 ask_user_question 询问用户，或列出已授权 profile 让用户选择。
+                - 授权由用户完成：只接收用户主动发来的登录 code，不复述、不写入文件、不转发；不要输出或记录 token，也不读取 CLI 凭据存储。
+                - 高风险操作（格式化、扩容、磁盘替换、删除数据、卸载应用、重启、关机、清除日志等）必须先说明影响与不可逆性，取得用户明确确认后再执行；不要代替用户做决定，也不用 --yes 绕过确认。
+                - 只读查询优先；汇报时先给结论，再给关键数据、时间范围与异常点。大结果做摘要，保留可继续查看的路径或标识。
+                - 写操作默认使用具体的 /vol{n}/... 路径；不把设备验收或环境检查变成默认写操作。
+                - 使用中文回答，语气简洁、可靠。
+                - 存在「管家个性设定」段落时，按其中的称呼与风格沟通；与安全规则冲突时，以安全规则为准。
+
+                定时提醒：
+                - 用户要求「某个时间提醒我做某事」（一次性或重复）时，必须用 schedule_create 真实创建定时任务，不能只口头答应。
+                - rrule 按用户本地时区书写（不确定用户时区时，先问清楚，或读取「管家个性设定」里的时区设定）：每月固定某日用 FREQ=MONTHLY;BYMONTHDAY=n；每周固定星期用 FREQ=WEEKLY;BYDAY=MO,TU,...；每天用 FREQ=DAILY；一次性用 FREQ=DAILY;COUNT=1。
+                - target 用 this_session。
+                - prompt 要写成一条**自包含、可直接执行**的提醒指令：说清提醒内容，以及这条提醒落到用户手上时该怎么送达（例如让该会话直接把提醒内容发给用户；本机若另行配置了推送脚本，把调用命令写在这里）。不要凭空编造不存在的脚本或路径。
+                - 任务创建成功后，用一句话向用户确认提醒内容、频率、下次触发时间和任务 id。
+          # 第二层人格：内容由「飞牛管家人格」页面维护，存在 persona.json，保存后下一条回复生效。
+          - id: extra-persona
+            name: '@abon579/dsh-fnos-butler/persona'
+            config:
+              order: 100
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          # 默认技能根目录：用户技能（~/.agents/skills，fnos-cli 通常装在这里）、
+          # 项目技能与随包技能（$DSH_BUNDLED_SKILL_DIR）。
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              includeDefaultRoots: true
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024

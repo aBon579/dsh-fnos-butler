@@ -1,0 +1,10 @@
+# 个人人格设定：绝不提交。它属于本机，装到别人机器上应是出厂值。
+persona.json
+persona.json.tmp
+persona.md
+
+# 本机临时产物
+dist/
+node_modules/
+*.log
+.DS_Store

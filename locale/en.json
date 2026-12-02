@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "fnOS Butler",
+    "description": "A dedicated assistant for fnOS devices: manage files, photos, apps, Docker, downloads, logs, monitoring, network, storage, users, and Baidu Netdisk on a Feiniu NAS through fnos-cli. Ships a persona settings page for the assistant's name, how it addresses you, personality and tone, emoji, language and dialect, and time zone; settings live in the local data directory and survive plugin updates."
+  }
+}
