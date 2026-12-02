@@ -25,6 +25,8 @@ window.__ModuleLoader__.load({
     //#region 与宿主共享的常量（protocol.js）
     /** 人格设定接口。 */
     const PERSONA_PATH = '/fnos-butler/persona'
+    /** 检查更新接口。 */
+    const UPDATE_PATH = '/fnos-butler/update'
     //#endregion
 
     /** 侧边栏条目 id 与主栏面板 key 共用同一个值。 */
@@ -214,11 +216,12 @@ window.__ModuleLoader__.load({
      * 调一次宿主接口。
      * @param method - HTTP 方法。
      * @param body - 需要发送的 JSON 体；省略则不带体。
+     * @param path - 接口路径，默认人格设定。
      * @returns 响应对象。
      * @throws {Error} 网络失败或宿主返回 `ok: false` 时。
      */
-    async function callHost(method, body) {
-      const response = await fetch(PERSONA_PATH, {
+    async function callHost(method, body, path) {
+      const response = await fetch(path ?? PERSONA_PATH, {
         method,
         cache: 'no-store',
         headers: body === undefined ? undefined : { 'content-type': 'application/json' },
@@ -235,6 +238,32 @@ window.__ModuleLoader__.load({
         throw new Error(reason)
       }
       return data
+    }
+
+    /**
+     * 把检查更新的返回值翻译成界面文案。
+     *
+     * 宿主已经把所有异常收敛成 `{ ok: false, reason }`，这里只负责措辞：
+     * 连不上 GitHub 是家常便饭（NAS 在局域网里），所以语气要平，不当成错误。
+     * @param result - `/fnos-butler/update` 的响应。
+     * @returns `{ tone, text, url }`。
+     */
+    function describeUpdate(result) {
+      if (result.ok !== true) {
+        if (result.reason === 'not-published') {
+          return { tone: 'plain', text: `已装 v${result.installed}，仓库还没发布版本信息，暂时无法比较。` }
+        }
+        return { tone: 'plain', text: `已装 v${result.installed}，但这台机器现在连不上 GitHub，无法检查更新。` }
+      }
+      if (result.updateAvailable !== true) {
+        return { tone: 'ok', text: `已是最新版本 v${result.installed}。` }
+      }
+      return {
+        tone: 'warn',
+        text: `发现新版本 v${result.latest}（已装 v${result.installed}）。DSH 不会为 Git 安装的插件提供一键更新，请到「插件」页卸载「飞牛管家」后，重新粘贴安装地址。人格设定不会被删除。`,
+        notes: typeof result.notes === 'string' ? result.notes : undefined,
+        url: typeof result.url === 'string' ? result.url : undefined,
+      }
     }
 
     /**
@@ -261,6 +290,7 @@ window.__ModuleLoader__.load({
       const [preview, setPreview] = react.useState('')
       const [status, setStatus] = react.useState({ tone: 'plain', text: '正在读取设定…' })
       const [busy, setBusy] = react.useState(false)
+      const [updateCheck, setUpdateCheck] = react.useState({ phase: 'idle' })
       const loadedRef = react.useRef(false)
 
       /** 用宿主返回的载荷更新界面状态。 */
@@ -351,6 +381,20 @@ window.__ModuleLoader__.load({
           setBusy(false)
         }
       }, [adopt])
+
+      /**
+       * 点「检查更新」时才去问 GitHub：页面加载不发任何外部请求。
+       * `force=1` 跳过宿主一分钟缓存，因为这是用户主动点的。
+       */
+      const checkUpdate = react.useCallback(async () => {
+        setUpdateCheck({ phase: 'checking' })
+        try {
+          const result = await callHost('GET', undefined, `${UPDATE_PATH}?force=1`)
+          setUpdateCheck({ phase: 'done', ...describeUpdate(result) })
+        } catch (error) {
+          setUpdateCheck({ phase: 'done', tone: 'plain', text: `检查失败：${error.message}` })
+        }
+      }, [])
 
       if (draft === null || data === null) {
         return h('div', { className: 'fnb-page' }, h('div', { className: 'fnb-empty' }, status.text))
@@ -553,6 +597,44 @@ window.__ModuleLoader__.load({
               }),
               '允许使用「3 分钟前」这类相对时间',
             ),
+          ),
+
+          // 版本与更新
+          h(
+            'div',
+            { className: 'fnb-card' },
+            h('div', { className: 'fnb-card-title' }, '版本与更新'),
+            h(
+              'div',
+              { className: 'fnb-range-row' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'fnb-btn',
+                  disabled: updateCheck.phase === 'checking',
+                  onClick: checkUpdate,
+                },
+                updateCheck.phase === 'checking' ? '正在检查…' : '检查更新',
+              ),
+              updateCheck.phase === 'done'
+                ? h('span', { className: 'fnb-status', 'data-tone': updateCheck.tone ?? 'plain' }, updateCheck.text)
+                : h('span', { className: 'fnb-status' }, '只在你点这个按钮时联网查询 GitHub。'),
+            ),
+            updateCheck.phase === 'done' && updateCheck.url !== undefined
+              ? h(
+                  'div',
+                  { className: 'fnb-hint' },
+                  '更新说明：',
+                  updateCheck.notes === undefined ? '（仓库里没有写说明）' : updateCheck.notes,
+                  ' · ',
+                  h(
+                    'a',
+                    { href: updateCheck.url, target: '_blank', rel: 'noreferrer noopener' },
+                    '在 GitHub 查看',
+                  ),
+                )
+              : null,
           ),
 
           // 预览

@@ -40,10 +40,12 @@
     "settings.js",
     "settings-store.js",
     "protocol.js",
+    "update-check.js",
     "client.js",
     "cordis.patch.yml",
     "locale",
     "icon.svg",
+    "version.json",
     "README.md",
     "LICENSE"
   ],
