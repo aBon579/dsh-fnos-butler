@@ -22,6 +22,21 @@ SOFTWARE.
 
 ---
 
+This package bundles the `fnos-cli` skill under `vendor/fnos-cli`, taken
+verbatim from https://github.com/fnnas-labs/fnos-cli-skill (version 0.6.1,
+source commit 49beae832977ae4b009b4f60afcf9a7ad5a07009). It is distributed
+under the MIT License:
+
+MIT License
+
+Copyright (c) 2026 Guangzhou TR Intelligent Manufacturing Technology Co., Ltd.
+
+See `vendor/fnos-cli/LICENSE` for the full text. The `fnos-cli` binary itself
+is not bundled: the launcher downloads a pinned release build for the current
+platform at first run.
+
+---
+
 The sidebar panel icon reproduces the geometry of `id-card-lanyard` from
 Lucide (https://lucide.dev), which is distributed under the ISC License:
 
