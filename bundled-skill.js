@@ -101,7 +101,16 @@ export function apply(ctx) {
           `启动器用绝对路径：\`${launcher}\`（macOS/Linux）、` +
           `\`${join(SKILL_DIR, 'scripts', 'fnos-cli.cmd')}\`（Windows）、` +
           `\`${join(SKILL_DIR, 'scripts', 'fnos-cli.ps1')}\`（PowerShell）。\n\n` +
-          '调用时请使用上面的绝对路径，不要用相对路径。'
+          '调用时请使用上面的绝对路径，不要用相对路径。\n\n' +
+          '### 缓存目录\n\n' +
+          '启动器首次运行要往「当前用户的系统缓存目录」写一份 CLI，默认是 ' +
+          '`$XDG_CACHE_HOME/fnos-cli`，未设该变量时是 `$HOME/.cache/fnos-cli`。\n\n' +
+          '**在受限沙箱里 `$HOME` 可能不可写**，此时启动器会以\n' +
+          '`Cannot create runtime directory: ...` 失败。这不是技能坏了，换个可写目录即可：\n\n' +
+          '```bash\n' +
+          'XDG_CACHE_HOME="$PWD/.cache" <启动器绝对路径> --version\n' +
+          '```\n\n' +
+          '确认能跑之后，后续调用都带上同一个 `XDG_CACHE_HOME`，避免重复下载。'
         undo = skills.register({
           name: skill.name,
           description: skill.description,

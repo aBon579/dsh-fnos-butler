@@ -8,3 +8,7 @@ dist/
 node_modules/
 *.log
 .DS_Store
+
+# fnos-cli 首次运行下载的运行时候选缓存（7 MB 级二进制，绝不入库）
+.cache/
+.cache-test/
